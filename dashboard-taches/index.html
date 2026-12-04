@@ -98,7 +98,7 @@ details summary{cursor:pointer;font-size:18px;font-weight:600;padding:8px 0}
 
   <details style="margin-top:28px"><summary id="pausedTitle">En pause</summary><div class="sec" id="paused"></div></details>
 
-  <p class="note" style="margin-top:28px">Les rapports eux-mêmes arrivent dans la session de chaque tâche (message et notification). « Ouvrir les résultats » mène à cette session quand elle est connue, sinon à la liste de tes sessions sur claude.ai/code. Statut « Lancée » : la tâche a démarré, mais son résultat détaillé n'est pas suivi par le service.</p>
+  <p class="note" style="margin-top:28px">Les rapports eux-mêmes arrivent dans la session de chaque tâche (message et notification). « Ouvrir le rapport » mène directement à la session du rapport quand le service la connaît. Sinon, « Voir l'historique » ouvre tes tâches planifiées sur claude.ai : clique sur la tâche, puis sur sa dernière exécution. Les liens s'ouvrent dans un nouvel onglet. Statut « Lancée » : la tâche a démarré, mais son résultat détaillé n'est pas suivi par le service.</p>
 </div></main>
 
 <script>
@@ -178,7 +178,7 @@ function status(t, now){
 function resultLink(t){
   const sid = t.last_run?.session_id;
   if (sid && /^cse_[A-Za-z0-9]+$/.test(sid)) return "https://claude.ai/code/session_" + sid.slice(4);
-  return "https://claude.ai/code";
+  return "";
 }
 
 let tools = null, mcp = null, list = SNAP, live = false;
@@ -196,7 +196,7 @@ function row(t, s, now){
       <div class="meta"><span class="pill ${s.cls}">${esc(s.label)}</span>${esc(rhythm(t))}${fired ? " · dernière exécution " + esc(short(fired)) + " à " + esc(hm(fired)) : ""}</div>
     </div>
     <div class="acts">
-      <a class="btn main" href="${esc(resultLink(t))}">Ouvrir les résultats</a>
+      ${resultLink(t) ? `<a class="btn main" href="${esc(resultLink(t))}" target="_blank" rel="noopener noreferrer">Ouvrir le rapport</a>` : `<a class="btn main" href="https://claude.ai/code/routines" target="_blank" rel="noopener noreferrer" title="Le rapport de cette tâche est dans son historique d'exécutions">Voir l'historique</a>`}
       ${t.enabled ? `<button class="btn" type="button" data-act="fire" ${can("fire_trigger")?"":"disabled"}>Relancer</button>` : ""}
       <button class="btn${t.enabled?" warn":""}" type="button" data-act="${t.enabled?"pause":"resume"}" ${can("update_trigger")?"":"disabled"}>${t.enabled?"Mettre en pause":"Réactiver"}</button>
     </div>
