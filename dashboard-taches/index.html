@@ -246,7 +246,7 @@ function parse(res){
 async function load(){
   if (!mcp) return;
   $("reload").disabled = true;
-  $("msg").textContent = "";
+  $("msg").textContent = ""; $("msg").style.borderColor = "";
   try {
     let all = [], cursor;
     for (let i = 0; i < 10; i++) {
@@ -281,9 +281,9 @@ document.addEventListener("click", async ev => {
   try {
     if (act === "fire") await mcp.callTool(SERVER, "fire_trigger", {trigger_id: id});
     else await mcp.callTool(SERVER, "update_trigger", {trigger_id: id, enabled: act === "resume"});
+    await load();
     $("msg").textContent = act === "fire" ? "Tâche relancée : le rapport arrivera dans quelques minutes." : act === "pause" ? "Tâche mise en pause." : "Tâche réactivée.";
     $("msg").style.borderColor = "var(--blue)";
-    await load();
   } catch (e) {
     $("msg").style.borderColor = "var(--red)";
     $("msg").textContent = "L'action a échoué (" + (e?.code || e?.message || "erreur") + ").";
@@ -296,7 +296,7 @@ render();
 (async () => {
   try { mcp = await window.claude?.use?.("mcp"); } catch { mcp = null; }
   if (!mcp) { $("msg").textContent = "Les données en direct ne sont pas disponibles ici : ouvre la page depuis claude.ai et accepte l'accès au connecteur. La photo du 4 décembre est affichée."; return; }
-  try { const ts = await mcp.listTools(SERVER); tools = new Set((ts || []).map(x => x.name || x)); } catch { tools = new Set(["list_triggers"]); }
+  try { const ts = await mcp.listTools(SERVER); const arr = Array.isArray(ts) ? ts : (ts?.tools || ts?.payload?.tools || []); tools = new Set(arr.map(x => x?.name || x)); if (!tools.size) tools = new Set(["list_triggers","fire_trigger","update_trigger"]); } catch { tools = new Set(["list_triggers"]); }
   await load();
   setInterval(render, 60000);
 })();
