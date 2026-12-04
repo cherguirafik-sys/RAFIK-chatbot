@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes tâches du matin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a morning control sheet, calm and exact
+   IDEA a printed day-sheet: hanging times down the left, each run ticked off
+   PICTURE a 24-hour band with every run placed at its true time, coloured by outcome
+   COLOUR white, ink #10131a, prussian #0b4f8a for done, carmine #c1121f for problems
+   TYPE Literata 600 + Literata
+   LAYOUT laptop: title + figures, day band full width, then lists; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaef);--mute:light-dark(#5a6070,#9aa1b0);--rule:light-dark(#e3e5ea,#262b35);--blue:light-dark(#0b4f8a,#6aa8e6);--red:light-dark(#c1121f,#ff6b72);--soft:light-dark(#f3f6fa,#161b23)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:600;font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:0;border-top:2px solid var(--ink)}
+.figs div{padding:10px 12px 4px 0}
+.figs b{display:block;font-size:clamp(28px,3.6vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs span{color:var(--mute);font-size:14px}
+.figs .bad b{color:var(--red)}
+.figs .ok b{color:var(--blue)}
+.day{position:relative;height:96px;margin-top:28px;border-bottom:1px solid var(--ink)}
+.day .h{position:absolute;bottom:-24px;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--mute)}
+.day .t{position:absolute;bottom:0;width:1px;height:8px;background:var(--ink)}
+.day .now{position:absolute;bottom:0;top:0;width:2px;background:var(--red)}
+.day .now span{position:absolute;top:-2px;left:6px;font-size:13px;color:var(--red);white-space:nowrap}
+.dot{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,50%);border:2px solid var(--blue);background:var(--bg)}
+.dot.done{background:var(--blue)}
+.dot.bad{background:var(--red);border-color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:34px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);vertical-align:-1px;margin-right:6px}
+.legend .f{background:var(--blue)}
+.legend .r{background:var(--red);border-color:var(--red)}
+.sec{border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:18px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:start}
+.when{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.when small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.name{font-weight:600;font-size:17px}
+.desc{color:var(--mute);font-size:15px;margin:2px 0 6px}
+.meta{font-size:14px;color:var(--mute)}
+.pill{display:inline-block;font-size:14px;padding:2px 10px;border-radius:99px;border:1px solid var(--blue);color:var(--blue);white-space:nowrap;margin-right:8px}
+.pill.done{background:var(--blue);color:var(--bg)}
+.pill.bad{background:var(--red);border-color:var(--red);color:#fff}
+.pill.idle{border-color:var(--rule);color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:21em}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.main{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.btn[disabled]{opacity:.5;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.note{font-size:14px;color:var(--mute)}
+.msg{padding:10px 14px;border-left:3px solid var(--red);background:var(--soft);margin:16px 0 0;font-size:15px}
+.msg:empty{display:none}
+details summary{cursor:pointer;font-size:18px;font-weight:600;padding:8px 0}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:4.4em minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:flex-start;max-width:none}}
+@media(max-width:600px){.when{font-size:20px}.day .h.odd{display:none}}
+@media(prefers-reduced-motion:no-preference){.dot{transition:background .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title">Mes tâches du matin</h1>
+      <p class="sub" id="sub">Chargement de tes tâches planifiées…</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="day" id="day" aria-label="Les exécutions d'aujourd'hui sur 24 heures"></div>
+  <div class="legend"><span><i class="f"></i>faite aujourd'hui</span><span><i></i>prévue plus tard</span><span><i class="r"></i>échec ou en retard</span></div>
+  <p class="msg" id="msg" role="status"></p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="bar">
+    <h2>Aujourd'hui</h2>
+    <div><span class="note" id="fresh"></span> <button class="btn" id="reload" type="button">Actualiser</button></div>
+  </div>
+  <div class="sec" id="today"></div>
+
+  <h2 style="margin-top:36px">Pas prévues aujourd'hui</h2>
+  <p class="note">Tâches hebdomadaires ou à dates fixes : prochaine exécution indiquée.</p>
+  <div class="sec" id="later"></div>
+
+  <details style="margin-top:28px"><summary id="pausedTitle">En pause</summary><div class="sec" id="paused"></div></details>
+
+  <p class="note" style="margin-top:28px">Les rapports eux-mêmes arrivent dans la session de chaque tâche (message et notification). « Ouvrir les résultats » mène à cette session quand elle est connue, sinon à la liste de tes sessions sur claude.ai/code. Statut « Lancée » : la tâche a démarré, mais son résultat détaillé n'est pas suivi par le service.</p>
+</div></main>
+
+<script>
+{
+const SERVER = "Claude Code Remote";
+const TZ = "Europe/Paris";
+const DESC = {
+  trig_01Ksvoj2mzfDxF9mpxNMPo9M:["Recrutement","Top 5 ingénieurs IA freelances (Madagascar, Bangladesh, Inde, Pakistan), email + notification"],
+  trig_012bz1fvjQQ2UAKPcvaBQkYC:["Recrutement","Top 5 développeurs d'app de livraison, rapport et suivi dans Google Drive"],
+  trig_01TYEcVUiF3ATgVZAwCZHxb9:["Contenu","Vidéo immo du jour avec voix Kev, publiée sur TikTok à 18 h 30 via Metricool"],
+  trig_017Kp7BjvJqHUVNb9Kj49avy:["Veille","Top 10 entrepreneuriat, économie et IA en vidéo de 3 minutes"],
+  trig_01M6tJVgzHQDZ1jk2P6BLd3N:["Achat","Ford Focus break et S-Max automatiques d'occasion à revendre, jusqu'au 16 déc."],
+  trig_013qtGhrta6cR8uFWJCtJJLR:["Voyage","Promos vols long-courrier Europe vers l'Asie"],
+  trig_01KDPJgt62C6BVMkuxyx9v15:["Contenu","Chaînes de dessins animés en motion design faciles à reproduire"],
+  trig_015e66oPHrhstCEZ3nQpMmfc:["Business","Top 5 services IA qui se vendent et leurs prix"],
+  trig_01KJ2T3jeRGTtAcYJgjMvXER:["Contenu","3 nouveaux formats TikTok/YouTube américains avec tuto"],
+  trig_015vSNaMTKqJJRhXWEquAjgu:["Veille","Nouveautés IA, Claude, skills et plugins de la semaine"],
+  trig_0163ieJD9g2mHmk1ZZyL2pDQ:["Veille","Nouveautés IA vues sur YouTube cette semaine"],
+  trig_01BTmv7NEu8MrSHqjvsFy16w:["Business","Synthèse des podcasts TikTok Shop de la semaine"],
+  trig_01Lvboob2upD8p6tqKFxiYZQ:["Business","Top 20 des startups par revenu mensuel sur TrustMRR"],
+  trig_01WD9a3UEJAVaNDhpv1KPANw:["Recrutement","Ancienne version de l'agent développeur livraison"]
+};
+// Photo prise le 4 déc. 2026, affichée tant que les données en direct ne sont pas arrivées.
+const SNAP = [
+["trig_01M6tJVgzHQDZ1jk2P6BLd3N","Occasions Ford Europe – Focus Break et S-Max","CRON_TZ=Europe/Paris 13 7 2-16 12 *",1,"2026-12-05T06:13:00Z","2026-12-04T06:13:32Z"],
+["trig_01KDPJgt62C6BVMkuxyx9v15","Veille dessins animés motion design","CRON_TZ=Europe/Paris 52 7 * * *",1,"2026-12-05T06:52:00Z","2026-12-04T06:52:40Z"],
+["trig_015e66oPHrhstCEZ3nQpMmfc","Veille quotidienne services IA","CRON_TZ=Europe/Paris 32 11 * * *",1,"2026-12-04T10:32:00Z","2026-12-03T10:33:10Z"],
+["trig_015vSNaMTKqJJRhXWEquAjgu","Veille IA et Claude","CRON_TZ=Europe/Paris 43 7 * * 1",1,"2026-12-07T06:43:00Z","2026-11-30T06:43:53Z","SUCCEEDED","cse_01Ne1PD6NaUPabhfmhddsLQn"],
+["trig_01KJ2T3jeRGTtAcYJgjMvXER","Nouveaux formats US TikTok/YouTube","CRON_TZ=Europe/Paris 5 12 * * *",1,"2026-12-04T11:05:00Z","2026-12-03T11:05:49Z"],
+["trig_01TYEcVUiF3ATgVZAwCZHxb9","Synthèse immo quotidienne","CRON_TZ=Europe/Paris 36 6 * * *",1,"2026-12-05T05:36:00Z","2026-12-04T05:36:37Z","SUCCEEDED","cse_01Ne1PD6KatkpxkXFNzLzD6H"],
+["trig_013qtGhrta6cR8uFWJCtJJLR","Veille vols Black Friday Europe → Asie","CRON_TZ=Europe/Paris 40 7 * * *",1,"2026-12-05T06:40:00Z","2026-12-04T06:40:24Z"],
+["trig_017Kp7BjvJqHUVNb9Kj49avy","Agent IA quotidien","CRON_TZ=Europe/Paris 43 6 * * 1-5",1,"2026-12-07T05:43:00Z","2026-12-04T05:43:39Z"],
+["trig_01Lvboob2upD8p6tqKFxiYZQ","Top 20 TrustMRR quotidien","CRON_TZ=Africa/Casablanca 0 9 * * 6",1,"2026-12-05T09:07:17Z","2026-11-28T09:02:16Z"],
+["trig_012bz1fvjQQ2UAKPcvaBQkYC","Agent recruteur dev app livraison + Google Drive","CRON_TZ=Europe/Paris 47 7 * * *",1,"2026-12-05T06:47:00Z","2026-12-04T06:47:20Z","SUCCEEDED","cse_01Ne1PD4P9eAGobkEH4LLq99"],
+["trig_01WD9a3UEJAVaNDhpv1KPANw","Agent recruteur développeur app livraison","CRON_TZ=Europe/Paris 47 7 * * *",0,"",""],
+["trig_01BTmv7NEu8MrSHqjvsFy16w","Synthèse hebdo TikTok Shop","CRON_TZ=Europe/Paris 36 8 * * 6",1,"2026-12-05T07:36:00Z","2026-11-28T07:36:42Z"],
+["trig_01Ksvoj2mzfDxF9mpxNMPo9M","Agent recruteur ingénieurs IA","CRON_TZ=Europe/Paris 33 7 * * *",1,"2026-12-05T06:33:00Z","2026-12-04T06:33:18Z","SUCCEEDED","cse_01Ne1PD3XG2Z1BGsybAqrSeM"],
+["trig_0163ieJD9g2mHmk1ZZyL2pDQ","Veille IA YouTube","CRON_TZ=Europe/Paris 59 7 * * 1",1,"2026-12-07T06:59:00Z","2026-11-30T06:59:45Z"]
+].map(a=>({id:a[0],name:a[1],cron_expression:a[2],enabled:!!a[3],next_run_at:a[4],last_fired_at:a[5],last_run:a[6]?{status:"ROUTINE_RUN_STATUS_"+a[6],session_id:a[7]}:null}));
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dayKey = d => new Intl.DateTimeFormat("fr-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+const hm = d => new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(d).replace(":"," h ");
+const hours = d => { const p = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(d).split(":"); return +p[0] + p[1]/60; };
+const dateFr = d => new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,weekday:"long",day:"numeric",month:"long"}).format(d);
+const short = d => new Intl.DateTimeFormat("fr-FR",{timeZone:TZ,weekday:"short",day:"numeric",month:"short"}).format(d);
+const DAYS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+
+function rhythm(t){
+  const parts = String(t.cron_expression||"").replace(/^CRON_TZ=\S+\s+/,"").split(/\s+/);
+  if (parts.length < 5) return t.run_once_at ? "Une seule fois" : "Sans planning";
+  const [, , dom, mon, dow] = parts;
+  if (dom !== "*" && /^\d+-\d+$/.test(dom)) { const [a,b] = dom.split("-"); return `Chaque jour du ${a} au ${b}${mon==="12"?" déc.":""}`; }
+  if (dow === "*") return "Tous les jours";
+  if (dow === "1-5") return "Du lundi au vendredi";
+  if (/^\d$/.test(dow)) return "Chaque " + DAYS[+dow % 7];
+  return "Planning personnalisé";
+}
+
+function status(t, now){
+  const today = dayKey(now);
+  const fired = t.last_fired_at ? new Date(t.last_fired_at) : null;
+  const next = t.next_run_at ? new Date(t.next_run_at) : null;
+  const run = t.last_run || null;
+  const rs = String(run?.status || "");
+  const firedToday = fired && dayKey(fired) === today;
+  if (!t.enabled) return {k:"paused", label:"En pause", cls:"idle"};
+  if (rs.includes("RUNNING") || rs.includes("PENDING")) return {k:"today", label:"En cours", cls:"", at:fired, done:false};
+  if (firedToday && (rs.includes("FAIL") || rs.includes("ERROR"))) return {k:"today", label:"Échec", cls:"bad", at:fired, bad:true};
+  if (firedToday) return {k:"today", label: rs.includes("SUCCEEDED") ? "Réussie" : "Lancée", cls:"done", at:fired, done:true};
+  if (next && next < now && now - next > 15*60000) return {k:"today", label:"En retard", cls:"bad", at:next, bad:true};
+  if (next && dayKey(next) === today) return {k:"today", label:"Prévue à " + hm(next), cls:"", at:next};
+  return {k:"later", label:"Prochaine : " + (next ? short(next) + " à " + hm(next) : "inconnue"), cls:"idle", at:next};
+}
+
+function resultLink(t){
+  const sid = t.last_run?.session_id;
+  if (sid && /^cse_[A-Za-z0-9]+$/.test(sid)) return "https://claude.ai/code/session_" + sid.slice(4);
+  return "https://claude.ai/code";
+}
+
+let tools = null, mcp = null, list = SNAP, live = false;
+
+function row(t, s, now){
+  const d = DESC[t.id] || ["Autre", ""];
+  const fired = t.last_fired_at ? new Date(t.last_fired_at) : null;
+  const when = s.at ? hm(s.at).replace(" h ", ":") : "—";
+  const can = n => live && tools && tools.has(n);
+  return `<div class="row" data-id="${esc(t.id)}">
+    <div class="when">${esc(when)}<small>${esc(d[0])}</small></div>
+    <div>
+      <div class="name">${esc(t.name)}</div>
+      ${d[1] ? `<div class="desc">${esc(d[1])}</div>` : ""}
+      <div class="meta"><span class="pill ${s.cls}">${esc(s.label)}</span>${esc(rhythm(t))}${fired ? " · dernière exécution " + esc(short(fired)) + " à " + esc(hm(fired)) : ""}</div>
+    </div>
+    <div class="acts">
+      <a class="btn main" href="${esc(resultLink(t))}">Ouvrir les résultats</a>
+      ${t.enabled ? `<button class="btn" type="button" data-act="fire" ${can("fire_trigger")?"":"disabled"}>Relancer</button>` : ""}
+      <button class="btn${t.enabled?" warn":""}" type="button" data-act="${t.enabled?"pause":"resume"}" ${can("update_trigger")?"":"disabled"}>${t.enabled?"Mettre en pause":"Réactiver"}</button>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const now = new Date();
+  const items = list.filter(t => t.enabled || t.cron_expression).map(t => ({t, s: status(t, now)}));
+  const today = items.filter(x => x.s.k === "today").sort((a,b) => (a.s.at||0) - (b.s.at||0));
+  const later = items.filter(x => x.s.k === "later").sort((a,b) => (a.s.at||0) - (b.s.at||0));
+  const paused = items.filter(x => x.s.k === "paused");
+  const done = today.filter(x => x.s.done).length, bad = today.filter(x => x.s.bad).length, todo = today.length - done - bad;
+
+  $("title").textContent = bad ? `${bad} tâche${bad>1?"s":""} à vérifier ce matin` : done ? `${done} tâche${done>1?"s":""} déjà faite${done>1?"s":""} ce matin, aucun problème` : "Rien n'a encore tourné aujourd'hui";
+  $("sub").textContent = dateFr(now).replace(/^./, c => c.toUpperCase()) + " · " + (items.length - paused.length) + " tâches actives" + (live ? "" : " · photo du 4 décembre, données en direct indisponibles");
+  $("figs").innerHTML = [["ok",done,"faites aujourd'hui"],["",todo,"encore prévues"],[bad?"bad":"",bad,"échecs ou retards"],["",later.length,"pas aujourd'hui"]]
+    .map(f => `<div class="${f[0]}"><b>${f[1]}</b><span>${f[2]}</span></div>`).join("");
+
+  let day = "";
+  for (let h = 0; h <= 24; h += 3) day += `<span class="t" style="left:${h/24*100}%"></span><span class="h${h%6?" odd":""}" style="left:${h/24*100}%${h===24?";transform:translateX(-100%)":h===0?";transform:none":""}">${h} h</span>`;
+  const nh = hours(now);
+  day += `<div class="now" style="left:${nh/24*100}%"><span>${esc(hm(now))}</span></div>`;
+  const lanes = [];
+  for (const x of today) {
+    if (!x.s.at) continue;
+    const p = hours(x.s.at) / 24 * 100;
+    let lane = 0; while (lanes[lane] !== undefined && p - lanes[lane] < 2.2) lane++;
+    lanes[lane] = p;
+    day += `<span class="dot ${x.s.done?"done":""} ${x.s.bad?"bad":""}" style="left:${p}%;bottom:${lane*20}px" title="${esc(hm(x.s.at) + " · " + x.t.name + " · " + x.s.label)}"></span>`;
+  }
+  $("day").innerHTML = day;
+
+  $("today").innerHTML = today.map(x => row(x.t, x.s, now)).join("") || `<p class="note">Aucune tâche prévue aujourd'hui.</p>`;
+  $("later").innerHTML = later.map(x => row(x.t, x.s, now)).join("") || `<p class="note">Aucune.</p>`;
+  $("paused").innerHTML = paused.map(x => row(x.t, x.s, now)).join("") || `<p class="note">Aucune tâche en pause.</p>`;
+  $("pausedTitle").textContent = `En pause (${paused.length})`;
+}
+
+function parse(res){
+  let p = res && res.payload !== undefined ? res.payload : res;
+  if (typeof p === "string") { try { p = JSON.parse(p); } catch { p = null; } }
+  if (p && Array.isArray(p.content) && p.content[0]?.text) { try { p = JSON.parse(p.content[0].text); } catch {} }
+  return p || {};
+}
+
+async function load(){
+  if (!mcp) return;
+  $("reload").disabled = true;
+  $("msg").textContent = "";
+  try {
+    let all = [], cursor;
+    for (let i = 0; i < 10; i++) {
+      const input = {limit: 100}; if (cursor) input.cursor = cursor;
+      const p = parse(await mcp.callTool(SERVER, "list_triggers", input));
+      all = all.concat(Array.isArray(p.data) ? p.data : []);
+      if (!p.has_more || !p.next_cursor) break;
+      cursor = p.next_cursor;
+    }
+    if (all.length) { list = all; live = true; }
+    $("fresh").textContent = "Mis à jour à " + hm(new Date());
+  } catch (e) {
+    $("msg").textContent = "Impossible de lire tes tâches en direct (" + (e?.code || e?.message || "erreur") + "). La photo du 4 décembre reste affichée.";
+  }
+  $("reload").disabled = false;
+  render();
+}
+
+const pending = new Map();
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-act]");
+  if (!b || b.disabled) return;
+  const id = b.closest(".row").dataset.id, act = b.dataset.act, key = id + act;
+  if (!pending.has(key)) {
+    const old = b.textContent;
+    b.textContent = act === "fire" ? "Confirmer la relance ?" : act === "pause" ? "Confirmer la pause ?" : "Confirmer ?";
+    pending.set(key, setTimeout(() => { pending.delete(key); b.textContent = old; }, 5000));
+    return;
+  }
+  clearTimeout(pending.get(key)); pending.delete(key);
+  b.disabled = true; b.textContent = "…";
+  try {
+    if (act === "fire") await mcp.callTool(SERVER, "fire_trigger", {trigger_id: id});
+    else await mcp.callTool(SERVER, "update_trigger", {trigger_id: id, enabled: act === "resume"});
+    $("msg").textContent = act === "fire" ? "Tâche relancée : le rapport arrivera dans quelques minutes." : act === "pause" ? "Tâche mise en pause." : "Tâche réactivée.";
+    $("msg").style.borderColor = "var(--blue)";
+    await load();
+  } catch (e) {
+    $("msg").style.borderColor = "var(--red)";
+    $("msg").textContent = "L'action a échoué (" + (e?.code || e?.message || "erreur") + ").";
+    render();
+  }
+});
+$("reload").addEventListener("click", load);
+
+render();
+(async () => {
+  try { mcp = await window.claude?.use?.("mcp"); } catch { mcp = null; }
+  if (!mcp) { $("msg").textContent = "Les données en direct ne sont pas disponibles ici : ouvre la page depuis claude.ai et accepte l'accès au connecteur. La photo du 4 décembre est affichée."; return; }
+  try { const ts = await mcp.listTools(SERVER); tools = new Set((ts || []).map(x => x.name || x)); } catch { tools = new Set(["list_triggers"]); }
+  await load();
+  setInterval(render, 60000);
+})();
+}
+</script>
+</body>
+</html>
