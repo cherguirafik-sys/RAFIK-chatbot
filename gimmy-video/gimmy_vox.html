@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gimmy — explainer style collage papier</title>
+<style>
+  :root{
+    --paper:#E9E1CF; --sheet:#F7F2E6; --ink:#151515; --hl:#FFE14D; --red:#E2402B;
+    --teal:#2C8C86; --ease:cubic-bezier(.2,.8,.2,1); --back:cubic-bezier(.34,1.56,.64,1);
+    --gx:0px; --gy:0px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper);font-family:"Inter",sans-serif;color:var(--ink)}
+  *,*::before,*::after{animation-play-state:paused !important}
+
+  /* ---------- Textures : papier, grain de film, vignette ---------- */
+  .paper{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.55;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='5' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .48  0 0 0 0 .38  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+  .grain{position:absolute;inset:-50px;z-index:90;pointer-events:none;opacity:.16;mix-blend-mode:multiply;
+    background-position:var(--gx) var(--gy);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .vignette{position:absolute;inset:0;z-index:91;pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(60,40,20,.38) 100%)}
+
+  .scene{position:absolute;inset:0;display:none;overflow:hidden}
+  .cam{position:absolute;inset:0;animation:push var(--len,7s) linear var(--s) both}
+  @keyframes push{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .abs{position:absolute}
+
+  /* ---------- Éléments "collage" ---------- */
+  .cut{background:var(--sheet);box-shadow:0 14px 28px rgba(40,25,10,.35), 0 2px 4px rgba(40,25,10,.25);transform:rotate(var(--r,0deg))}
+  .sticker{filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 14px 14px rgba(40,25,10,.4)) sepia(.25) saturate(.85)}
+  .cut *{--r:0deg}
+  .tape{position:absolute;width:150px;height:42px;background:rgba(236,226,196,.82);box-shadow:0 1px 3px rgba(0,0,0,.15);transform:rotate(var(--tr,-8deg))}
+  .serif{font-family:"Liberation Serif","DejaVu Serif",serif}
+  .mono{font-family:"Courier 10 Pitch","Liberation Mono",monospace}
+  .label{display:inline-block;background:var(--ink);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:12px 22px;font-size:30px;box-shadow:0 8px 16px rgba(0,0,0,.3)}
+  .label.y{background:var(--hl);color:var(--ink)}
+  .label.r{background:var(--red)}
+  .lines{height:var(--h,120px);background:repeating-linear-gradient(transparent 0 14px,#B9B1A0 14px 22px,transparent 22px 36px)}
+
+  /* surligneur */
+  .mk{background-image:linear-gradient(100deg, transparent 0 1%, var(--hl) 2% 97%, transparent 99%);background-repeat:no-repeat;
+    background-position:0 60%;background-size:0% 70%;padding:0 6px;margin:0 -6px;
+    animation:mk .55s ease-out var(--d) both;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  @keyframes mk{to{background-size:100% 70%}}
+
+  /* tampon */
+  .stamp{border:8px solid var(--red);color:var(--red);font-weight:800;text-transform:uppercase;padding:14px 28px;letter-spacing:.05em;
+    border-radius:10px;transform:rotate(var(--r,-8deg));animation:stamp .35s cubic-bezier(.5,0,.7,1) var(--d) both;mix-blend-mode:multiply;opacity:.9}
+  @keyframes stamp{from{opacity:0;transform:rotate(var(--r,-8deg)) scale(2.4)}to{opacity:.92;transform:rotate(var(--r,-8deg)) scale(1)}}
+
+  /* apparitions */
+  .in  {animation:in .55s var(--back) var(--d) both}
+  .slam{animation:slam .4s cubic-bezier(.5,0,.6,1.4) var(--d) both}
+  .fi  {animation:fi .5s ease var(--d) both}
+  .drop{animation:drop .7s var(--back) var(--d) both}
+  .sl  {animation:sl .7s var(--ease) var(--d) both}
+  .sr  {animation:sr .7s var(--ease) var(--d) both}
+  .draw{stroke-dasharray:1600;animation:draw .7s ease-out var(--d) both}
+  .float{animation:float 3s ease-in-out infinite}
+  .spin{animation:spin 1.2s linear infinite}
+  @keyframes in  {from{opacity:0;transform:rotate(var(--r,0deg)) scale(.7)}to{opacity:1;transform:rotate(var(--r,0deg)) scale(1)}}
+  @keyframes slam{from{opacity:0;transform:rotate(var(--r,0deg)) scale(1.5)}to{opacity:1;transform:rotate(var(--r,0deg)) scale(1)}}
+  @keyframes fi  {from{opacity:0}to{opacity:1}}
+  @keyframes drop{from{opacity:0;transform:translateY(-300px) rotate(-20deg)}to{opacity:1;transform:rotate(var(--r,0deg))}}
+  @keyframes sl  {from{opacity:0;transform:translateX(-300px) rotate(var(--r,0deg))}to{opacity:1;transform:rotate(var(--r,0deg))}}
+  @keyframes sr  {from{opacity:0;transform:translateX(300px) rotate(var(--r,0deg))}to{opacity:1;transform:rotate(var(--r,0deg))}}
+  @keyframes draw{from{stroke-dashoffset:1600}to{stroke-dashoffset:0}}
+  @keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* transition : feuille de papier déchirée qui balaie l'écran */
+  .tear{position:absolute;top:0;height:100%;width:2600px;left:-2700px;z-index:80;background:var(--sheet);
+    clip-path:polygon(0 0,92% 0,94% 6%,91% 13%,95% 21%,92% 30%,96% 38%,93% 47%,95% 55%,91% 63%,94% 72%,92% 80%,96% 89%,93% 100%,0 100%);
+    filter:drop-shadow(12px 0 16px rgba(0,0,0,.35));animation:tear .9s cubic-bezier(.7,0,.3,1) var(--d) both}
+  @keyframes tear{from{left:-2700px}to{left:2000px}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="burger">
+      <path d="M10 70 Q10 10 100 10 Q190 10 190 70 Z" fill="#E39A3B"/>
+      <circle cx="60" cy="40" r="5" fill="#FFF4E6"/><circle cx="100" cy="30" r="5" fill="#FFF4E6"/><circle cx="140" cy="42" r="5" fill="#FFF4E6"/>
+      <path d="M5 78 Q25 92 45 78 T85 78 T125 78 T165 78 T195 78 L195 90 L5 90Z" fill="#6AAE4A"/>
+      <path d="M15 92 L185 92 L150 118 L50 118Z" fill="#F2BE3A"/>
+      <rect x="8" y="96" width="184" height="34" rx="16" fill="#6B3E26"/>
+      <rect x="10" y="134" width="180" height="34" rx="14" fill="#E39A3B"/>
+    </g>
+    <g id="chicken">
+      <ellipse cx="80" cy="80" rx="68" ry="58" fill="#C8772A" transform="rotate(-35 80 80)"/>
+      <ellipse cx="66" cy="64" rx="22" ry="14" fill="#E3A25A" transform="rotate(-35 66 64)"/>
+      <rect x="118" y="112" width="22" height="58" rx="10" fill="#FFF4E6" transform="rotate(-45 129 141)"/>
+      <circle cx="164" cy="160" r="15" fill="#FFF4E6"/><circle cx="150" cy="176" r="15" fill="#FFF4E6"/>
+    </g>
+    <g id="donut">
+      <circle cx="90" cy="90" r="80" fill="#E39A3B"/>
+      <path d="M90 18 Q150 14 162 80 Q168 120 140 150 Q90 176 40 150 Q12 120 20 80 Q34 20 90 18Z" fill="#EE8C9E"/>
+      <circle cx="90" cy="90" r="26" fill="#F7F2E6"/>
+      <rect x="50" y="50" width="16" height="6" rx="3" fill="#2C8C86" transform="rotate(30 58 53)"/>
+      <rect x="120" y="46" width="16" height="6" rx="3" fill="#F2BE3A" transform="rotate(-20 128 49)"/>
+      <rect x="130" y="110" width="16" height="6" rx="3" fill="#fff" transform="rotate(50 138 113)"/>
+      <rect x="44" y="118" width="16" height="6" rx="3" fill="#F2BE3A" transform="rotate(-40 52 121)"/>
+    </g>
+    <g id="resto">
+      <rect x="20" y="120" width="460" height="300" fill="#F3EEE2" stroke="#151515" stroke-width="8"/>
+      <rect x="0" y="60" width="500" height="70" fill="#151515"/>
+      <g fill="#E2402B">
+        <path d="M10 130 h60 v28 a30 30 0 0 1 -60 0z"/><path d="M130 130 h60 v28 a30 30 0 0 1 -60 0z"/>
+        <path d="M250 130 h60 v28 a30 30 0 0 1 -60 0z"/><path d="M370 130 h60 v28 a30 30 0 0 1 -60 0z"/>
+      </g>
+      <g fill="#F3EEE2">
+        <path d="M70 130 h60 v28 a30 30 0 0 1 -60 0z"/><path d="M190 130 h60 v28 a30 30 0 0 1 -60 0z"/>
+        <path d="M310 130 h60 v28 a30 30 0 0 1 -60 0z"/><path d="M430 130 h60 v28 a30 30 0 0 1 -60 0z"/>
+      </g>
+      <rect x="60" y="230" width="180" height="120" fill="#F2BE3A" stroke="#151515" stroke-width="8"/>
+      <line x1="150" y1="230" x2="150" y2="350" stroke="#151515" stroke-width="6"/>
+      <rect x="300" y="230" width="130" height="190" fill="#2C8C86" stroke="#151515" stroke-width="8"/>
+      <circle cx="405" cy="330" r="8" fill="#151515"/>
+      <text x="250" y="108" text-anchor="middle" font-family="Liberation Serif" font-weight="700" font-size="44" fill="#F3EEE2" letter-spacing="8">RESTAURANT</text>
+    </g>
+    <g id="chef">
+      <circle cx="60" cy="70" r="45" fill="#fff" stroke="#151515" stroke-width="7"/>
+      <circle cx="140" cy="70" r="45" fill="#fff" stroke="#151515" stroke-width="7"/>
+      <circle cx="100" cy="48" r="50" fill="#fff" stroke="#151515" stroke-width="7"/>
+      <rect x="40" y="80" width="120" height="80" fill="#fff"/>
+      <path d="M40 90 V160 H160 V90" fill="none" stroke="#151515" stroke-width="7"/>
+      <line x1="40" y1="135" x2="160" y2="135" stroke="#151515" stroke-width="7"/>
+    </g>
+    <g id="scooter">
+      <rect x="20" y="20" width="80" height="70" rx="6" fill="#F2BE3A" stroke="#151515" stroke-width="6"/>
+      <path d="M40 110 H170 L200 60 H220" fill="none" stroke="#151515" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M60 110 Q80 85 130 90 L170 110Z" fill="#E2402B" stroke="#151515" stroke-width="6"/>
+      <circle cx="50" cy="130" r="24" fill="#151515"/><circle cx="50" cy="130" r="8" fill="#F3EEE2"/>
+      <circle cx="190" cy="130" r="24" fill="#151515"/><circle cx="190" cy="130" r="8" fill="#F3EEE2"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="paper"></div>
+
+<!-- ============ SCÈNE 1 — INTRO (0 → 5.6) ============ -->
+<section class="scene" data-start="0" data-end="5.6">
+ <div class="cam" style="--s:0s;--len:5.6s">
+  <div class="paper"></div>
+  <!-- coupure de journal -->
+  <div class="abs cut in" style="--d:.25s;--r:-2deg;left:330px;top:170px;width:1260px;height:560px;padding:50px 70px">
+    <div class="mono fi" style="--d:.4s;font-size:24px;letter-spacing:.2em;color:#6b6252;border-bottom:3px solid var(--ink);padding-bottom:12px">DOSSIER · FOODTECH · FRANCE</div>
+    <div class="serif slam" style="--d:.55s;font-size:220px;font-weight:700;line-height:1;margin-top:20px;letter-spacing:-.02em">Gimmy</div>
+    <div class="serif" style="font-size:54px;margin-top:22px;line-height:1.25">La <span class="mk" style="--d:1.75s"><i>foodtech</i> française</span> qui installe des marques dans les cuisines des restaurants.</div>
+    <div class="tape" style="left:-40px;top:-14px;--tr:-28deg"></div>
+    <div class="tape" style="right:-50px;bottom:-10px;--tr:-24deg"></div>
+  </div>
+  <!-- tampon 2022 -->
+  <div class="abs stamp" style="--d:2.9s;--r:12deg;left:1350px;top:120px;font-size:58px">Fondée en 2022</div>
+  <!-- fondatrices -->
+  <div class="abs sl" style="--d:4.05s;--r:-3deg;left:380px;top:790px"><span class="label" style="font-size:36px">Fériel Ferrad</span><div class="mono" style="font-size:24px;margin-top:10px;color:#4a4335">co-fondatrice</div></div>
+  <div class="abs sr" style="--d:5.0s;--r:2deg;left:1080px;top:790px"><span class="label" style="font-size:36px">Jennifer Cayla</span><div class="mono" style="font-size:24px;margin-top:10px;color:#4a4335">co-fondatrice</div></div>
+  <svg class="abs" style="left:880px;top:780px" width="200" height="120"><path class="draw" style="--d:4.6s" d="M20 60 C 70 10, 130 110, 180 60" fill="none" stroke="#E2402B" stroke-width="6" stroke-linecap="round" stroke-dasharray="8 0"/></svg>
+ </div>
+ <div class="tear" style="--d:5.15s"></div>
+</section>
+
+<!-- ============ SCÈNE 2 — LE CONSTAT (5.6 → 12.1) ============ -->
+<section class="scene" data-start="5.6" data-end="12.1">
+ <div class="cam" style="--s:5.6s;--len:6.5s">
+  <div class="paper"></div>
+  <div class="abs" style="left:110px;top:90px"><span class="label y in" style="--d:6.1s;--r:-2deg;font-size:34px">Le constat</span></div>
+  <!-- article -->
+  <div class="abs cut sl" style="--d:5.8s;--r:-1.5deg;left:110px;top:200px;width:880px;height:760px;padding:50px 60px">
+    <div class="serif" style="font-size:72px;font-weight:700;line-height:1.08">Beaucoup de cuisines tournent <span class="mk" style="--d:8.4s">au ralenti</span>.</div>
+    <div class="lines" style="--h:150px;margin-top:36px"></div>
+    <div class="serif" style="font-size:36px;line-height:1.4;margin:10px 0;color:#2a2620">Entre deux services, les fourneaux refroidissent et les réserves dorment.</div>
+    <div class="lines" style="--h:110px"></div>
+    <div class="tape" style="left:40%;top:-20px;--tr:3deg"></div>
+  </div>
+  <!-- illustration découpée -->
+  <svg class="abs sticker in" style="--d:6.4s;--r:3deg;left:1080px;top:240px" width="700" height="560" viewBox="-20 40 540 400"><use href="#resto"/></svg>
+  <div class="abs sticker in" style="--d:6.9s;left:1600px;top:150px;width:200px;height:200px;border-radius:50%;background:#F3EEE2;border:10px solid var(--ink)">
+    <div class="abs spin" style="left:80px;top:18px;width:10px;height:72px;background:var(--red);transform-origin:5px 72px;animation-duration:1.4s"></div>
+    <div class="abs" style="left:72px;top:78px;width:24px;height:24px;border-radius:50%;background:var(--ink)"></div>
+  </div>
+  <!-- étiquettes synchronisées avec la voix -->
+  <div class="abs slam" style="--d:9.3s;--r:-4deg;left:1120px;top:820px"><span class="label r">Heures creuses</span></div>
+  <div class="abs slam" style="--d:10.2s;--r:3deg;left:1460px;top:740px"><span class="label">Fourneaux libres</span></div>
+  <div class="abs slam" style="--d:11.05s;--r:-2deg;left:1330px;top:910px"><span class="label">Stockage inutilisé</span></div>
+  <svg class="abs" style="left:1560px;top:120px" width="270" height="270"><path class="draw" style="--d:9.4s" d="M135 12 C 230 10, 262 110, 245 160 C 222 238, 90 262, 40 210 C -5 160, 20 60, 105 22 C 120 16, 150 14, 170 20" fill="none" stroke="#E2402B" stroke-width="9" stroke-linecap="round"/></svg>
+ </div>
+ <div class="tear" style="--d:11.65s"></div>
+</section>
+
+<!-- ============ SCÈNE 3 — L'IDÉE (12.1 → 20.1) ============ -->
+<section class="scene" data-start="12.1" data-end="20.1">
+ <div class="cam" style="--s:12.1s;--len:8s">
+  <div class="paper"></div>
+  <div class="abs" style="left:110px;top:90px"><span class="label y in" style="--d:12.7s;--r:-2deg;font-size:34px">L'idée Gimmy</span></div>
+  <div class="abs cut sl" style="--d:12.4s;--r:1deg;left:110px;top:200px;width:760px;padding:46px 54px">
+    <div class="serif" style="font-size:64px;font-weight:700;line-height:1.1">Des marques <span class="mk" style="--d:14.3s">clés en main</span>,</div>
+    <div class="serif" style="font-size:40px;line-height:1.35;margin-top:22px">pour la <span class="mk" style="--d:15.3s">livraison</span> et la <span class="mk" style="--d:15.9s">vente à emporter</span>, hébergées dans des <span class="mk" style="--d:17.2s">restaurants existants</span>.</div>
+    <div class="lines" style="--h:72px;margin-top:20px"></div>
+    <div class="tape" style="right:-40px;top:-16px;--tr:20deg"></div>
+  </div>
+  <!-- restaurant + marques -->
+  <svg class="abs sticker in" style="--d:12.6s;--r:-2deg;left:1030px;top:390px" width="760" height="600" viewBox="-20 40 540 400"><use href="#resto"/></svg>
+  <svg class="abs sticker drop" style="--d:13.9s;--r:-10deg;left:1010px;top:150px" width="220" height="190" viewBox="0 0 200 170"><use href="#burger"/></svg>
+  <svg class="abs sticker drop" style="--d:14.3s;--r:8deg;left:1330px;top:110px" width="200" height="200" viewBox="0 0 190 190"><use href="#chicken"/></svg>
+  <svg class="abs sticker drop" style="--d:14.7s;--r:-6deg;left:1610px;top:160px" width="190" height="190" viewBox="0 0 180 180"><use href="#donut"/></svg>
+  <div class="abs in mono" style="--d:14.0s;--r:-8deg;left:1020px;top:340px;font-size:26px;font-weight:700;background:#fff;padding:4px 12px">smash burgers</div>
+  <div class="abs in mono" style="--d:14.4s;--r:5deg;left:1330px;top:310px;font-size:26px;font-weight:700;background:#fff;padding:4px 12px">poulet frit</div>
+  <div class="abs in mono" style="--d:14.8s;--r:-4deg;left:1630px;top:350px;font-size:26px;font-weight:700;background:#fff;padding:4px 12px">desserts</div>
+  <!-- flèche vers le resto -->
+  <svg class="abs" style="left:860px;top:560px" width="220" height="200"><path class="draw" style="--d:17.4s" d="M10 30 C 90 10, 150 60, 190 150 M190 150 L150 135 M190 150 L196 108" fill="none" stroke="#E2402B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="abs slam" style="--d:17.7s;--r:-3deg;left:360px;top:720px"><span class="label">« Host kitchen »</span></div>
+  <div class="abs stamp" style="--d:19.0s;--r:-9deg;left:230px;top:840px;font-size:64px;background:rgba(247,242,230,.6)">Aucun nouveau local</div>
+ </div>
+ <div class="tear" style="--d:19.65s"></div>
+</section>
+
+<!-- ============ SCÈNE 4 — LE TABLEAU (20.1 → 34.1) ============ -->
+<section class="scene" data-start="20.1" data-end="34.1">
+  <div class="paper"></div>
+  <div class="abs world" style="--d:20.1s;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0">
+    <!-- liège -->
+    <div class="abs" style="inset:-1200px;background:#C9A77A;background-image:radial-gradient(rgba(90,60,30,.25) 1.5px, transparent 2px);background-size:14px 14px"></div>
+    <div class="abs" style="left:0;right:0;top:40px;text-align:center"><span class="label y in" style="--d:20.2s;--r:-1deg;font-size:56px;padding:16px 34px">Comment ça marche ?</span></div>
+
+    <!-- fil rouge -->
+    <svg class="abs" style="left:0;top:0;z-index:5" width="1920" height="1080">
+      <path class="draw" style="--d:26.6s" d="M660 330 Q 740 420 820 330" fill="none" stroke="#C0281A" stroke-width="5"/>
+      <path class="draw" style="--d:29.7s" d="M1240 330 Q 1320 420 1400 330" fill="none" stroke="#C0281A" stroke-width="5"/>
+    </svg>
+
+    <!-- fiche 1 -->
+    <div class="abs cut" style="--r:-2deg;left:90px;top:200px;width:580px;height:800px;padding:44px">
+      <div class="abs" style="left:270px;top:-14px;width:34px;height:34px;border-radius:50%;background:#C0281A;box-shadow:0 4px 6px rgba(0,0,0,.4)"></div>
+      <div class="mono" style="font-size:26px;color:#6b6252">ÉTAPE 1</div>
+      <div class="serif" style="font-size:56px;font-weight:700;line-height:1.05;margin-top:6px">Gimmy s'occupe <span class="mk" style="--d:21.6s">de tout</span></div>
+      <div class="mono" style="margin-top:34px;font-size:34px;line-height:1.95">
+        <div class="sl" style="--d:22.2s">☑ les recettes</div>
+        <div class="sl" style="--d:23.1s">☑ l'approvisionnement</div>
+        <div class="sl" style="--d:24.2s">☑ le packaging</div>
+        <div class="sl" style="--d:25.2s">☑ le marketing</div>
+        <div class="sl" style="--d:26.0s">☑ les plateformes<br>&nbsp;&nbsp;de livraison</div>
+      </div>
+    </div>
+
+    <!-- fiche 2 -->
+    <div class="abs cut" style="--r:1.5deg;left:810px;top:200px;width:440px;height:800px;padding:44px">
+      <div class="abs" style="left:200px;top:-14px;width:34px;height:34px;border-radius:50%;background:#C0281A;box-shadow:0 4px 6px rgba(0,0,0,.4)"></div>
+      <div class="mono" style="font-size:26px;color:#6b6252">ÉTAPE 2</div>
+      <div class="serif" style="font-size:52px;font-weight:700;line-height:1.05;margin-top:6px">Le restaurant <span class="mk" style="--d:27.7s">cuisine</span></div>
+      <svg class="sticker in" style="--d:27.4s;display:block;margin:70px auto 0" width="240" height="210" viewBox="0 0 200 175"><use href="#chef"/></svg>
+      <div class="serif fi" style="--d:28.6s;font-size:36px;line-height:1.3;margin-top:50px;text-align:center">avec son équipe<br>et <span class="mk" style="--d:29.0s">son propre matériel</span></div>
+    </div>
+
+    <!-- fiche 3 -->
+    <div class="abs cut" style="--r:-1deg;left:1390px;top:200px;width:450px;height:800px;padding:44px;overflow:hidden">
+      <div class="abs" style="left:205px;top:-14px;width:34px;height:34px;border-radius:50%;background:#C0281A;box-shadow:0 4px 6px rgba(0,0,0,.4)"></div>
+      <div class="mono" style="font-size:26px;color:#6b6252">ÉTAPE 3</div>
+      <div class="serif" style="font-size:52px;font-weight:700;line-height:1.05;margin-top:6px">Le client est <span class="mk" style="--d:31.0s">servi</span></div>
+      <div class="abs" style="left:0;right:0;top:360px;height:4px;background:repeating-linear-gradient(90deg,#151515 0 24px,transparent 24px 40px)"></div>
+      <svg class="abs scoot sticker" style="--d:30.4s;left:110px;top:200px" width="240" height="160" viewBox="0 0 240 160"><use href="#scooter"/></svg>
+      <div class="abs" style="left:44px;right:44px;top:440px">
+        <div class="slam" style="--d:31.3s;--r:-3deg"><span class="label r">Livraison</span></div>
+        <div class="slam" style="--d:32.0s;--r:2deg;margin-top:26px;text-align:right"><span class="label">ou à emporter</span></div>
+      </div>
+    </div>
+  </div>
+ <div class="tear" style="--d:33.65s"></div>
+</section>
+<style>
+  /* Caméra qui se promène sur le tableau (zoom fiche 1 → 2 → 3 → vue d'ensemble) */
+  .world{animation:board 14s var(--d) both}
+  @keyframes board{
+    0%,9.3%   {transform:scale(1) translate(0,0);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+    15%,46.4% {transform:scale(1.2) translate(420px,-150px);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+    51.4%,68.6%{transform:scale(1.2) translate(-230px,-150px);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+    73.6%,87.1%{transform:scale(1.2) translate(-815px,-150px);animation-timing-function:cubic-bezier(.65,0,.35,1)}
+    93%,100%  {transform:scale(1) translate(0,0)}
+  }
+  .scoot{animation:scoot 1.3s var(--ease) var(--d) both}
+  @keyframes scoot{from{transform:translateX(-460px)}to{transform:none}}
+</style>
+
+<!-- ============ SCÈNE 5 — BÉNÉFICES (34.1 → 43.1) ============ -->
+<section class="scene" data-start="34.1" data-end="43.1">
+ <div class="cam" style="--s:34.1s;--len:9s">
+  <div class="paper"></div>
+  <div class="abs" style="left:110px;top:80px"><span class="label y in" style="--d:34.5s;--r:-2deg;font-size:34px">Pour les restaurateurs</span></div>
+  <!-- papier millimétré -->
+  <div class="abs cut sl" style="--d:34.7s;--r:-1.5deg;left:110px;top:190px;width:900px;height:800px;padding:44px;
+       background-color:#F7F2E6;background-image:linear-gradient(#cfe0df 2px,transparent 2px),linear-gradient(90deg,#cfe0df 2px,transparent 2px);background-size:40px 40px">
+    <div class="serif" style="font-size:60px;font-weight:700;line-height:1.1;background:rgba(247,242,230,.85);display:inline-block;padding:0 8px"><span class="mk" style="--d:36.0s">Des revenus en plus</span></div>
+    <svg class="abs" style="left:60px;top:200px" width="780" height="460">
+      <line x1="20" y1="440" x2="760" y2="440" stroke="#151515" stroke-width="5"/>
+      <line x1="20" y1="440" x2="20" y2="10" stroke="#151515" stroke-width="5"/>
+      <path class="draw" style="--d:35.4s;animation-duration:1.6s" d="M30 390 L180 370 L300 360 L420 270 L560 190 L720 60" fill="none" stroke="#E2402B" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="in" style="--d:36.9s;transform-origin:720px 60px" cx="720" cy="60" r="16" fill="#E2402B"/>
+    </svg>
+    <div class="abs mono fi" style="--d:36.2s;left:110px;top:200px;font-size:30px;font-weight:700;background:#fff;padding:4px 12px;rotate:-4deg">heures creuses rentabilisées</div>
+    <div class="abs serif fi" style="--d:37.5s;left:44px;bottom:40px;right:44px;font-size:34px;background:rgba(247,242,230,.92);padding:10px">… <b>sans investir</b> dans un nouveau concept.</div>
+  </div>
+  <!-- calendrier -->
+  <div class="abs cut sr" style="--d:39.0s;--r:3deg;left:1120px;top:230px;width:640px;padding:0 0 30px">
+    <div style="background:var(--red);color:#fff;text-align:center;font-weight:800;font-size:38px;padding:18px;letter-spacing:.1em">DÉMARRAGE</div>
+    <div class="mono" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:26px 30px;font-size:30px;text-align:center">
+      <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div>
+      <div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div><div>14</div>
+      <div style="color:#aaa">15</div><div style="color:#aaa">16</div><div style="color:#aaa">17</div><div style="color:#aaa">18</div><div style="color:#aaa">19</div><div style="color:#aaa">20</div><div style="color:#aaa">21</div>
+    </div>
+    <svg class="abs" style="left:10px;top:90px" width="620" height="130"><path class="draw" style="--d:40.6s;animation-duration:.9s" d="M40 20 C 250 -5, 560 0, 600 50 C 625 100, 420 125, 250 120 C 90 115, 0 95, 12 55 C 20 30, 60 22, 110 18" fill="none" stroke="#E2402B" stroke-width="8" stroke-linecap="round"/></svg>
+    <div class="serif" style="text-align:center;font-size:52px;font-weight:700;padding:0 20px">en moins de <span class="mk" style="--d:41.3s">2 semaines</span></div>
+    <div class="mono" style="text-align:center;font-size:24px;color:#6b6252;margin-top:8px">(souvent annoncé)</div>
+    <div class="tape" style="left:-30px;top:-18px;--tr:-25deg"></div>
+  </div>
+  <div class="abs stamp" style="--d:42.0s;--r:-10deg;left:1250px;top:860px;font-size:48px">Clés en main</div>
+ </div>
+ <div class="tear" style="--d:42.65s"></div>
+</section>
+
+<!-- ============ SCÈNE 6 — OUTRO (43.1 → 50) ============ -->
+<section class="scene" data-start="43.1" data-end="50">
+ <div class="cam" style="--s:43.1s;--len:6.9s">
+  <div class="paper"></div>
+  <svg class="abs sticker drop" style="--d:43.4s;--r:-12deg;left:150px;top:120px" width="220" height="190" viewBox="0 0 200 170"><g class="float"><use href="#burger"/></g></svg>
+  <svg class="abs sticker drop" style="--d:43.6s;--r:10deg;left:1560px;top:110px" width="200" height="200" viewBox="0 0 190 190"><g class="float"><use href="#chicken"/></g></svg>
+  <svg class="abs sticker drop" style="--d:43.8s;--r:-6deg;left:1580px;top:770px" width="180" height="180" viewBox="0 0 180 180"><g class="float"><use href="#donut"/></g></svg>
+  <div class="abs cut in" style="--d:43.3s;--r:-1.5deg;left:360px;top:200px;width:1200px;padding:56px 70px;text-align:center">
+    <div class="serif slam" style="--d:43.6s;font-size:180px;font-weight:700;line-height:1">Gimmy</div>
+    <div class="serif" style="font-size:62px;font-weight:700;margin-top:30px;line-height:1.3">
+      <span class="mk" style="--d:44.4s">Vos cuisines.</span> <span class="mk" style="--d:45.2s">Nos marques.</span><br><span class="mk" style="--d:46.0s;--hl:#FFB37A">Plus de revenus.</span>
+    </div>
+    <div class="tape" style="left:-40px;top:-14px;--tr:-25deg"></div>
+    <div class="tape" style="right:-40px;top:-14px;--tr:25deg"></div>
+  </div>
+  <div class="abs" style="left:0;right:0;top:820px;text-align:center"><span class="label slam" style="--d:47.0s;--r:-1deg;font-size:36px;padding:16px 30px">En savoir plus : page « À propos » de Gimmy</span></div>
+ </div>
+</section>
+
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<script>
+  const scenes=[...document.querySelectorAll('.scene')];
+  window.DURATION=50;
+  // pseudo-aléatoire stable : le grain bouge à chaque image (effet pellicule)
+  const rnd=i=>{const x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x)};
+  window.seek=function(t){
+    scenes.forEach(s=>{const a=+s.dataset.start,b=+s.dataset.end;
+      s.style.display=(t>=a&&t<b)||(t>=b&&s===scenes.at(-1))?'block':'none';});
+    document.getAnimations().forEach(an=>{an.pause();an.currentTime=t*1000;});
+    const f=Math.floor(t*12); // le grain change 12 fois par seconde
+    document.documentElement.style.setProperty('--gx',Math.round(rnd(f)*260)+'px');
+    document.documentElement.style.setProperty('--gy',Math.round(rnd(f+99)*260)+'px');
+  };
+  if(location.search.includes('play')){const t0=performance.now();
+    (function loop(){seek(((performance.now()-t0)/1000)%DURATION);requestAnimationFrame(loop)})();}
+  else seek(0);
+</script>
+</body>
+</html>
